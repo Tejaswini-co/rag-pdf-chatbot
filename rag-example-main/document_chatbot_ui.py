@@ -39,7 +39,7 @@ from streamlit.logger import get_logger
 
 logger = get_logger(__name__)
 
-# Log full text sent to LLM
+# Keep provider request tracing disabled by default.
 VERBOSE = False
 
 # Details of persisted embedding store index
@@ -151,7 +151,8 @@ retriever = get_embed_retriever()
 
 
 def save_message(role, content, sources=None):
-    logger.info(f"message: {role} - '{content}'")
+    # User prompts may contain private document text; never write message bodies to logs.
+    logger.info("message: %s (characters=%d)", role, len(content))
     msg = {"role": role, "content": content, "sources": sources}
     st.session_state["messages"].append(msg)
     return msg
